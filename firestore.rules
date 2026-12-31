@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Qualquer pessoa vê o ranking e adiciona pontos; ninguém altera nem apaga.
+    match /pontuacoes/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
+      allow create: if request.resource.data.keys().hasOnly(['apelido', 'pontos', 'quando'])
+        && request.resource.data.keys().hasAll(['apelido', 'pontos', 'quando'])
+        && request.resource.data.apelido is string
+        && request.resource.data.apelido.size() >= 2
+        && request.resource.data.apelido.size() <= 12
+        && request.resource.data.pontos is int
+        && request.resource.data.pontos > 0
+        && request.resource.data.pontos <= 20000
+        && request.resource.data.quando == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
